@@ -1,31 +1,21 @@
-version: '3'
-
 services:
-  payload:
-    image: node:18-alpine
+  nginx:
+    image: nginx:alpine
     ports:
-      - '3000:3000'
+      - "8080:80"
     volumes:
-      - .:/home/node/app
-      - node_modules:/home/node/app/node_modules
-    working_dir: /home/node/app/
-    command: sh -c "yarn install && yarn dev"
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
     depends_on:
-      - mongo
-    env_file:
-      - .env
+      - payload
 
-  mongo:
-    image: mongo:latest
-    ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
+  payload:
+    image: node:20-alpine
+    working_dir: /app
     volumes:
-      - data:/data/db
-    logging:
-      driver: none
-
-volumes:
-  data:
-  node_modules:
+      - .:/app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      DATABASE_URI: file:./my-cms.db
+      PAYLOAD_SECRET: demodemo123
+    ports:
+      - "3001:3000"
